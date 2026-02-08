@@ -8,12 +8,20 @@ Set-Location $ProjectRoot
 Write-Host "Proje: $ProjectRoot"
 Write-Host "Python ve pip kontrol..."
 python --version
-pip install -r requirements.txt
-pip install pyinstaller
+python -m pip install -r requirements.txt
+python -m pip install pyinstaller
 
 Write-Host "EXE derleniyor..."
-pyinstaller --noconfirm MertsisPLCPanel.spec
+python -m PyInstaller --noconfirm MertsisPLCPanel.spec
 
-Write-Host ""
-Write-Host "Tamamlandi. EXE: dist\MertsisPLCPanel.exe"
+$ExePath = Join-Path $ProjectRoot "dist\MertsisPLCPanel.exe"
+$Desktop = [Environment]::GetFolderPath("Desktop")
+if (Test-Path $ExePath) {
+    Copy-Item -Path $ExePath -Destination $Desktop -Force
+    Write-Host ""
+    Write-Host "Tamamlandi. EXE: $ExePath"
+    Write-Host "Masaustune kopyalandi: $Desktop\MertsisPLCPanel.exe"
+} else {
+    Write-Host "UYARI: EXE olusturulamadi: $ExePath"
+}
 Write-Host "Configs EXE ile birlikte paketlenir (datas)."
