@@ -1,0 +1,59 @@
+# Delta PLC (DVP serisi) — Modbus TCP örnek konfigürasyon
+# Port: 502, D register = holding register 4xxxx (D0=40001, D100=40101)
+
+machine:
+  name: "Delta-DVP-01"
+  protocol: "modbus_tcp"
+  host: "192.168.0.5"
+  port: 502
+  unit_id: 1
+  poll_ms: 300
+  timeout_sec: 2.0
+  retry_count: 2
+
+# Tag'ler: Delta D register = holding_register, adres 40001 + D numarası
+# Örnek: Hedef mm (D100, D101 = 32 bit float), Apply (M0 = coil), Status (M1,M2,M3 = discrete)
+# Not: X/Y/M adresleri cihazın Modbus mapping table'ına göre coil/discrete_input olarak ayarlanır.
+# Bu örnekte genel 4xxxx ve coil 1-based adres kullanıldı; gerçek adresleri PLC dokümanından alın.
+
+tags:
+  # Hedef ölçü (mm) — 32 bit float, D100-D101
+  - name: "Cmd.Target_mm"
+    type: "float"
+    area: "holding_register"
+    address: 40101
+    scale: 1.0
+    endian: "big"
+    words: 2
+  # Apply komutu — coil (ör. M0 eşlenmiş)
+  - name: "Cmd.Apply"
+    type: "bool"
+    area: "coil"
+    address: 1
+  # Status bitleri — discrete input (ör. M1, M2, M3 eşlenmiş)
+  - name: "Status.Busy"
+    type: "bool"
+    area: "discrete_input"
+    address: 1
+  - name: "Status.Done"
+    type: "bool"
+    area: "discrete_input"
+    address: 2
+  - name: "Status.Error"
+    type: "bool"
+    area: "discrete_input"
+    address: 3
+  # Hata kodu — D110
+  - name: "Status.ErrorCode"
+    type: "int"
+    area: "holding_register"
+    address: 40111
+    words: 1
+
+ui:
+  setpoints:
+    - tag: "Cmd.Target_mm"
+      label: "Hedef Ölçü (mm)"
+      min: 0
+      max: 2000
+      step: 0.1

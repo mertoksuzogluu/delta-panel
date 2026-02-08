@@ -1,0 +1,55 @@
+# Delta PLC (DVP 14SS2 vb.) — Seri port Modbus RTU
+# 9600 baud, 7 data bit, even parity, 1 stop bit (7E1)
+# Ref: MRTUNC/python-delta-plc-communication
+
+machine:
+  name: "Delta-14SS2"
+  protocol: "modbus_rtu"
+  host: "COM3"
+  serial_port: "COM3"
+  serial_baud: 9600
+  serial_bytesize: 7
+  serial_parity: "E"
+  serial_stopbits: 1
+  unit_id: 1
+  poll_ms: 350
+  timeout_sec: 2.0
+
+# Y0–Y5 coil (adres 0–5), X0–X7 discrete input (adres 0–7)
+# D register = holding_register 40001 + n
+tags:
+  - name: "Y0"
+    type: "bool"
+    area: "coil"
+    address: 1
+  - name: "Y1"
+    type: "bool"
+    area: "coil"
+    address: 2
+  - name: "Y2"
+    type: "bool"
+    area: "coil"
+    address: 3
+  - name: "D100"
+    type: "int"
+    area: "holding_register"
+    address: 40101
+    words: 1
+  - name: "D101"
+    type: "float"
+    area: "holding_register"
+    address: 40102
+    words: 2
+    endian: "big"
+  - name: "X0_X7"
+    type: "bool"
+    area: "discrete_input"
+    address: 1
+
+ui:
+  setpoints:
+    - tag: "D100"
+      label: "Hedef değer (D100)"
+      min: 0
+      max: 65535
+      step: 1

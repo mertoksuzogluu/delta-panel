@@ -1,0 +1,7 @@
+# Mertsis PLC Panel — Python 3.11+
+PySide6>=6.5
+pymodbus[serial]>=3.5
+pydantic>=2.0
+PyYAML>=6.0
+# EXE paketleme (geliştirme ortamında)
+pyinstaller>=6.0
